@@ -101,7 +101,7 @@ export class CreateProductDto {
     description:
       'Temel fiyatın girildiği para birimi (TRY ise kur ile USD saklanır; USD ise doğrudan saklanır)',
     enum: PriceInputCurrency,
-    default: PriceInputCurrency.TRY,
+    default: PriceInputCurrency.USD,
   })
   @IsOptional()
   @IsEnum(PriceInputCurrency)

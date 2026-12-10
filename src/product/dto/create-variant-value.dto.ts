@@ -26,9 +26,9 @@ export class CreateVariantValueDto {
   priceDelta?: number;
 
   @ApiPropertyOptional({
-    description: 'priceDelta için giriş para birimi (varsayılan TRY)',
+    description: 'priceDelta için giriş para birimi (varsayılan USD)',
     enum: PriceInputCurrency,
-    default: PriceInputCurrency.TRY,
+    default: PriceInputCurrency.USD,
   })
   @IsOptional()
   @IsEnum(PriceInputCurrency)

@@ -253,13 +253,13 @@ export class ProductService {
 
     const baseUsd = await this.convertAdminAmountToUsd(
       basePrice,
-      priceCurrency ?? PriceInputCurrency.TRY,
+      priceCurrency ?? PriceInputCurrency.USD,
     );
     let discountedUsd: number | null = null;
     if (discountedPrice !== undefined && discountedPrice !== null) {
       discountedUsd = await this.convertAdminAmountToUsd(
         discountedPrice,
-        discountedPriceCurrency ?? priceCurrency ?? PriceInputCurrency.TRY,
+        discountedPriceCurrency ?? priceCurrency ?? PriceInputCurrency.USD,
       );
     }
 
@@ -412,7 +412,7 @@ export class ProductService {
     Object.assign(product, restUpdateData);
 
     if (incomingBasePrice !== undefined) {
-      const ccy = priceCurrency ?? PriceInputCurrency.TRY;
+      const ccy = priceCurrency ?? PriceInputCurrency.USD;
       product.basePrice = await this.convertAdminAmountToUsd(incomingBasePrice, ccy);
     }
 
@@ -423,7 +423,7 @@ export class ProductService {
         const ccy =
           discountedPriceCurrency ??
           priceCurrency ??
-          PriceInputCurrency.TRY;
+          PriceInputCurrency.USD;
         product.discountedPrice = await this.convertAdminAmountToUsd(discountedPrice, ccy);
       }
     }
@@ -1366,7 +1366,7 @@ export class ProductService {
 
     const deltaUsd = await this.convertAdminAmountToUsd(
       Number(priceDelta ?? 0),
-      priceDeltaCurrency ?? PriceInputCurrency.TRY,
+      priceDeltaCurrency ?? PriceInputCurrency.USD,
     );
 
     const variantValue = this.variantValueRepository.create({
@@ -1421,7 +1421,7 @@ export class ProductService {
     if (dto.priceDelta !== undefined) {
       incomingDeltaUsd = await this.convertAdminAmountToUsd(
         Number(dto.priceDelta),
-        updateVariantValueDto.priceDeltaCurrency ?? PriceInputCurrency.TRY,
+        updateVariantValueDto.priceDeltaCurrency ?? PriceInputCurrency.USD,
       );
     }
     delete (dto as Record<string, unknown>).priceDelta;

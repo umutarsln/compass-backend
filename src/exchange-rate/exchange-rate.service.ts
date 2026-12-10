@@ -13,6 +13,9 @@ import { CacheService } from '../cache/cache.service';
 /** Kur servisi kapalıysa kullanılacak varsayılan USD/TRY. */
 const FALLBACK_USD_TRY = 44;
 
+/** Kurun otomatik yenilenme aralığı: 5 gün. */
+const AUTO_REFRESH_INTERVAL_MS = 5 * 24 * 60 * 60 * 1000;
+
 /** Ücretsiz döviz API’si (USD bazlı TRY kuru). */
 const OPEN_ER_API = 'https://open.er-api.com/v6/latest/USD';
 
@@ -152,14 +155,22 @@ export class ExchangeRateService {
   }
 
   /**
-   * Haftalık otomatik kur güncellemesi — Pazar 00:00 UTC (CronExpression.EVERY_WEEK).
-   * Başarısız olursa sessizce loglanır; kayıtlı kur kullanılmaya devam edilir.
+   * Otomatik kur güncellemesi: her saat başı son çekim zamanına bakar, kur 5 günden eskiyse
+   * internetten yeniler. Yenileme önbelleği temizlediği için tüm TL fiyatlar (USD × kur, 100'e
+   * yuvarlı) yeni kurla hesaplanır. Son çekim DB'de tutulduğundan deploy/yeniden başlatma
+   * 5 günlük döngüyü bozmaz. Başarısız olursa kayıtlı kur kullanılmaya devam edilir ve
+   * bir sonraki saat yeniden denenir.
    */
-  @Cron(CronExpression.EVERY_WEEK)
+  @Cron(CronExpression.EVERY_HOUR)
   async scheduledRefresh(): Promise<void> {
     try {
+      const row = await this.getOrCreateSettings();
+      const lastFetch = row.fetchedAt ? new Date(row.fetchedAt).getTime() : 0;
+      if (Date.now() - lastFetch < AUTO_REFRESH_INTERVAL_MS) {
+        return;
+      }
       await this.refreshFromInternet();
-      this.logger.log('[scheduledRefresh] USD/TRY güncellendi');
+      this.logger.log('[scheduledRefresh] USD/TRY güncellendi (5 günlük döngü)');
     } catch {
       /* Kayıtlı kur ile devam */
     }
